@@ -17,6 +17,18 @@
 
 using namespace jukebox;
 
+namespace {
+// Avoid m_fields on MusicDownloadManager because its virtual destructor/typeinfo
+// isn't bound on macOS; MusicDownloadManager is a singleton anyway.
+bool g_overrideSongInfo = false;
+
+struct ScopedOverrideFlag {
+    bool prev;
+    explicit ScopedOverrideFlag(bool val) : prev(g_overrideSongInfo) { g_overrideSongInfo = val; }
+    ~ScopedOverrideFlag() { g_overrideSongInfo = prev; }
+};
+}  // namespace
+
 std::string JBMusicDownloadManager::pathForSong(int id) {
     NongManager::get().m_currentlyPreparingNong = std::nullopt;
     std::optional<Nongs*> nongs = NongManager::get().getNongs(id);
@@ -32,7 +44,7 @@ std::string JBMusicDownloadManager::pathForSong(int id) {
 }
 
 void JBMusicDownloadManager::onGetSongInfoCompleted(std::string p1, std::string p2) {
-    m_fields->overrideSongInfo = true;
+    ScopedOverrideFlag guard(true);
     MusicDownloadManager::onGetSongInfoCompleted(p1, p2);
     geode::Result<int> songIDRes = geode::utils::numFromString<int>(p2);
     if (songIDRes.isErr()) { return; }
@@ -40,7 +52,6 @@ void JBMusicDownloadManager::onGetSongInfoCompleted(std::string p1, std::string 
     int songID = songIDRes.unwrap();
 
     SongInfoObject* obj = this->getSongInfoObject(songID);
-    m_fields->overrideSongInfo = false;
 
     if (obj == nullptr) { return; }
 
@@ -51,7 +62,7 @@ SongInfoObject* JBMusicDownloadManager::getSongInfoObject(int id) {
     auto* og = MusicDownloadManager::getSongInfoObject(id);
     if (og == nullptr) { return og; }
 
-    if (m_fields->overrideSongInfo) { return og; }
+    if (g_overrideSongInfo) { return og; }
 
     std::optional<Nongs*> opt = NongManager::get().getNongs(id);
 
