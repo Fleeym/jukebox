@@ -6,12 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [3.9.1] - 2026-11-29
 
-## Changed
+### Changed
 
 - Re-enabled MacOS and IOS support
 - Bump Geode to v6.1.0
 
-## Fixed
+### Fixed
 
 - Fixed changelog link from v3.9.0
 
@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Optimized json serialization
 - Internal code cleanup
 
-## Fixed
+### Fixed
 
 - Fixed the request-timeout setting being read as a bool
 - Fixed songs with different metadata being treated as duplicate
