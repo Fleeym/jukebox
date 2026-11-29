@@ -4,6 +4,17 @@ All notable changes to this mod will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.9.1] - 2026-11-29
+
+## Changed
+
+- Re-enabled MacOS and IOS support
+- Bump Geode to v6.1.0
+
+## Fixed
+
+- Fixed changelog link from v3.9.0
+
 ## [3.9.0] - 2026-11-24
 
 ### Changed
@@ -651,7 +662,8 @@ Rebranding! This release is only available on Windows, next one should be availa
 
 - Initial version
 
-[3.9.0]: https://github.com/Fleeym/jukebox/compare/v3.9.0...v3.8.0
+[3.9.1]: https://github.com/Fleeym/jukebox/compare/v3.9.0...v3.9.1
+[3.9.0]: https://github.com/Fleeym/jukebox/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/Fleeym/jukebox/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/Fleeym/jukebox/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/Fleeym/jukebox/compare/v3.6.2...v3.7.0

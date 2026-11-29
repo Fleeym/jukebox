@@ -1,10 +1,12 @@
 {
-  "geode": "6.0.0",
-  "version": "3.9.0",
+  "geode": "6.1.0",
+  "version": "3.9.1",
   "id": "fleym.nongd",
   "name": "Jukebox",
   "gd": {
     "win": "2.2091",
+    "mac": "2.2091",
+    "ios": "2.2091",
     "android": "2.2091"
   },
   "developers": [
