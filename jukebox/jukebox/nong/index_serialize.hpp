@@ -102,7 +102,6 @@ struct matjson::Serialize<jukebox::index::IndexMetadata> {
         GEODE_UNWRAP_INTO(std::string name, value["name"].asString());
         GEODE_UNWRAP_INTO(std::string id, value["id"].asString());
         GEODE_UNWRAP_INTO(std::string url, value["url"].asString());
-        GEODE_UNWRAP_INTO(std::string description, value["description"].asString());
 
         return geode::Ok(
             jukebox::index::IndexMetadata {

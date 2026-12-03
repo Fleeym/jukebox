@@ -1,6 +1,6 @@
 {
-  "geode": "6.0.0",
-  "version": "3.9.0",
+  "geode": "6.1.0",
+  "version": "3.9.1",
   "id": "fleym.nongd",
   "name": "Jukebox",
   "gd": {
@@ -92,9 +92,9 @@
       "description": "Settings that may improve your life, or crash your game. Have fun! :)"
     },
     "autocomplete-metadata": {
-      "name": "Autocomplete metadata (unavailable)",
+      "name": "Autocomplete metadata",
       "type": "bool",
-      "description": "(TEMPORARILY UNAVAILABLE) Try to autocomplete song info from metadata when adding. Causes a tiny bit of lag after picking a song file. Doesn't play nice with UTF-8, at the moment",
+      "description": "Try to autocomplete song info from metadata when adding. Causes a tiny bit of lag after picking a song file. Will not show characters that aren't included in the font that Geometry Dash uses.",
       "default": false
     }
   },
