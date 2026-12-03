@@ -1,7 +1,6 @@
 #include "jukebox/ui/nong_add_popup.hpp"
 
 #include <algorithm>
-#include <cctype>
 #include <cstddef>
 #include <cstring>
 #include <memory>
@@ -410,10 +409,6 @@ void NongAddPopup::onFileOpen(file::PickResult result) {
 
     asp::fs::Path path = *pathOpt;
 
-    std::string strPath = path.string();
-    std::string extension = (path.extension().has_value() ? "." + std::string(*path.extension()) : std::string());
-    std::ranges::transform(extension, extension.begin(), [](const unsigned char c) { return std::tolower(c); });
-
     if (!this->isPathValidSong(path)) {
         FLAlertLayer::create("Error", "The selected file is not a valid song", "Ok")->show();
         return;
@@ -456,7 +451,7 @@ void NongAddPopup::onFileOpen(file::PickResult result) {
     }
 
     m_localPath = path;
-    m_specialInput->setString(strPath);
+    m_specialInput->setString(path.string());
 }
 
 void NongAddPopup::setSongType(SongType type, bool memorizePrevious) {
@@ -783,11 +778,9 @@ geode::Result<> NongAddPopup::addHostedSong(
 }
 
 bool NongAddPopup::isPathValidSong(const asp::fs::Path& song) const {
-    const auto stringPath = song.string();
-
     FMOD::Sound* sound = nullptr;
     const FMOD_RESULT result = FMODAudioEngine::sharedEngine()->m_system->createSound(
-        stringPath.c_str(), FMOD_CREATESTREAM | FMOD_OPENONLY, nullptr, &sound
+        song.string().c_str(), FMOD_CREATESTREAM | FMOD_OPENONLY, nullptr, &sound
     );
 
     if (result == FMOD_OK) {
@@ -828,8 +821,8 @@ std::optional<NongAddPopup::ParsedMetadata> NongAddPopup::tryParseMetadata(asp::
 
     FMOD_TAG nameTag = {};
     FMOD_TAG artistTag = {};
-    FMOD_RESULT nameResult = FMOD_OK;
-    FMOD_RESULT artistResult = FMOD_OK;
+    FMOD_RESULT nameResult = FMOD_ERR_TAGNOTFOUND;
+    FMOD_RESULT artistResult = FMOD_ERR_TAGNOTFOUND;
 
     const std::string extension = (path.extension().has_value() ? "." + std::string(*path.extension()) : std::string());
     if (extension == ".mp3") {
@@ -846,6 +839,7 @@ std::optional<NongAddPopup::ParsedMetadata> NongAddPopup::tryParseMetadata(asp::
     if (nameResult != FMOD_ERR_TAGNOTFOUND) { ret.name = parseFromFMODTag(nameTag); }
     if (artistResult != FMOD_ERR_TAGNOTFOUND) { ret.artist = parseFromFMODTag(artistTag); }
 
+    sound->release();
     return ret;
 }
 

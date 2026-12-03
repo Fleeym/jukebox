@@ -4,17 +4,21 @@ All notable changes to this mod will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [3.9.1] - 2026-11-29
+## [3.9.1] - 2026-12-03
 
 ### Changed
 
 - Bump Geode to v6.1.0
+- macOS and iOS support is back
+- Autocomplete metadata is back
+- Removed dead code
 
 ### Fixed
 
 - Fixed changelog link from v3.9.0
-- macOS and iOS support
-- Autocomplete Metadata no longer crashes and is now available again
+- Autocomplete metadata no longer crashes
+- Fixed potential crash when the file extension is not recognized
+- Fixed a leak where a file would stay open after parsing metadata
 
 ## [3.9.0] - 2026-11-24
 
