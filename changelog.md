@@ -8,12 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Re-enabled MacOS and IOS support
 - Bump Geode to v6.1.0
 
 ### Fixed
 
 - Fixed changelog link from v3.9.0
+- macOS and iOS support
+- Autocomplete Metadata no longer crashes and is now available again
 
 ## [3.9.0] - 2026-11-24
 
