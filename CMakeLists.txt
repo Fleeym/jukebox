@@ -9,9 +9,13 @@ else()
 endif()
 
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
-set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 
 project(jukebox VERSION 3.9.1)
+
+# osxcross builds break with LTO + universal build apparently
+if(NOT APPLE)
+  set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+endif()
 
 file(GLOB SOURCES
     jukebox/jukebox/ui/*.cpp
@@ -29,7 +33,6 @@ file(GLOB SOURCES
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 target_include_directories(${PROJECT_NAME} PUBLIC jukebox)
 
-set_property(TARGET ${PROJECT_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 
 if(NOT DEFINED ENV{GEODE_SDK})
   message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
