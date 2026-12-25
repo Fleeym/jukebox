@@ -167,9 +167,9 @@ void NongList::build() {
         m_list->setContentSize({m_list->getContentSize().width, listHeight});
         m_list->updateAnchoredPosition(Anchor::Center, CCPoint {0.0f, -(s_searchBarHeight / 2)});
 
-        int id = m_currentSong.value();
+        int songID = m_currentSong.value();
 
-        std::optional<Nongs*> optNongs = NongManager::get().getNongs(id);
+        std::optional<Nongs*> optNongs = NongManager::get().getNongs(songID);
         if (!optNongs) { return; }
 
         Nongs* nongs = optNongs.value();
@@ -177,7 +177,7 @@ void NongList::build() {
         std::string defaultID = defaultSong->metadata()->uniqueID;
         Song* active = nongs->active();
 
-        m_list->m_contentLayer->addChild(NongCell::create(id, defaultID, itemSize, m_levelID, std::nullopt));
+        m_list->m_contentLayer->addChild(NongCell::create(songID, defaultID, itemSize, m_levelID, std::nullopt));
 
         geode::Label* localSongs = geode::Label::create("Stored NONGs", "goldFont.fnt");
         localSongs->setID("local-section");
@@ -274,9 +274,10 @@ void NongList::build() {
         } else {
             std::vector<index::IndexSongMetadata*> allIndexNongs;
             // Might reserve more than needed, still fine imo
-            allIndexNongs.reserve(nongs->indexSongs().size());
+            auto indexSongs = IndexManager::get().getIndexSongsForSongID(songID);
+            allIndexNongs.reserve(indexSongs.size());
 
-            for (index::IndexSongMetadata* index : nongs->indexSongs()) {
+            for (index::IndexSongMetadata* index : indexSongs) {
                 const std::string id = fmt::format("{}|{}", index->parentID->m_id, index->uniqueID);
 
                 if (index->ytId.has_value() && localYt.contains(id)) { continue; }
@@ -464,7 +465,7 @@ ListenerResult NongList::onNongDeleted(const event::NongDeletedData& e) {
 
     Nongs* nongs = optNongs.value();
 
-    for (index::IndexSongMetadata* i : nongs->indexSongs()) {
+    for (auto* const i : IndexManager::get().getIndexSongsForSongID(m_currentSong.value())) {
         if (i->uniqueID != e.uniqueId()) { continue; }
 
         if (!m_list->m_contentLayer->getChildByID("index-section")) {

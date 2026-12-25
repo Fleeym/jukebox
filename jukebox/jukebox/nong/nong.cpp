@@ -271,8 +271,6 @@ private:
     std::vector<std::unique_ptr<YTSong>> m_youtube;
     std::vector<std::unique_ptr<HostedSong>> m_hosted;
 
-    std::vector<IndexSongMetadata*> m_indexSongs;
-
     void deletePath(const std::optional<asp::fs::Path>& path) {
         if (path.has_value() && asp::fs::exists(path.value())) {
             auto removeRes = asp::fs::remove(path.value());
@@ -624,22 +622,6 @@ public:
         return m_active->metadata()->uniqueID == m_default->metadata()->uniqueID;
     }
 
-    Result<> registerIndexSong(IndexSongMetadata* song) {
-        bool hasSongID = false;
-        for (const int id : song->songIDs) {
-            if (id == m_songID) { hasSongID = true; }
-        }
-
-        if (!hasSongID) { return Err("Index song {} doesn't apply for ID {}", song->uniqueID, m_songID); }
-
-        for (const IndexSongMetadata* i : m_indexSongs) {
-            if (i == song) { return Err("Song {} already registered for ID {}", song->uniqueID, m_songID); }
-        }
-
-        m_indexSongs.push_back(song);
-        return Ok();
-    }
-
     [[nodiscard]] int songID() const { return m_songID; }
     [[nodiscard]] LocalSong* defaultSong() const { return m_default.get(); }
     [[nodiscard]] Song* active() const { return m_active; }
@@ -663,7 +645,6 @@ Result<> Nongs::replaceSong(const std::string& id, YTSong&& song) {
 Result<> Nongs::replaceSong(const std::string& id, HostedSong&& song) {
     return m_impl->replaceSong(id, std::move(song), this);
 }
-Result<> Nongs::registerIndexSong(IndexSongMetadata* song) const { return m_impl->registerIndexSong(song); }
 bool Nongs::isDefaultActive() const { return m_impl->isDefaultActive(); }
 int Nongs::songID() const { return m_impl->songID(); }
 LocalSong* Nongs::defaultSong() const { return m_impl->defaultSong(); }
@@ -678,7 +659,6 @@ Result<> Nongs::deleteSongAudio(const std::string& uniqueID) const { return m_im
 std::vector<std::unique_ptr<LocalSong>>& Nongs::locals() const { return m_impl->locals(); }
 std::vector<std::unique_ptr<YTSong>>& Nongs::youtube() const { return m_impl->youtube(); }
 std::vector<std::unique_ptr<HostedSong>>& Nongs::hosted() const { return m_impl->hosted(); }
-std::vector<IndexSongMetadata*>& Nongs::indexSongs() const { return m_impl->m_indexSongs; }
 Result<LocalSong*> Nongs::add(LocalSong&& song) const { return m_impl->add(std::move(song)); }
 Result<YTSong*> Nongs::add(YTSong&& song) const { return m_impl->add(std::move(song)); }
 Result<HostedSong*> Nongs::add(HostedSong&& song) const { return m_impl->add(std::move(song)); }

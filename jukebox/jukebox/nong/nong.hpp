@@ -190,7 +190,6 @@ public:
     [[nodiscard]] std::vector<std::unique_ptr<LocalSong>>& locals() const;
     [[nodiscard]] std::vector<std::unique_ptr<YTSong>>& youtube() const;
     [[nodiscard]] std::vector<std::unique_ptr<HostedSong>>& hosted() const;
-    [[nodiscard]] std::vector<index::IndexSongMetadata*>& indexSongs() const;
 
     geode::Result<LocalSong*> add(LocalSong&& song) const;
     geode::Result<YTSong*> add(YTSong&& song) const;
@@ -198,8 +197,6 @@ public:
     geode::Result<> replaceSong(const std::string& id, LocalSong&& song);
     geode::Result<> replaceSong(const std::string& id, YTSong&& song);
     geode::Result<> replaceSong(const std::string& id, HostedSong&& song);
-
-    geode::Result<> registerIndexSong(index::IndexSongMetadata* song) const;
 };
 
 class Manifest {
