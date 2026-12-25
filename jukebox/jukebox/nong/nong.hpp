@@ -183,7 +183,7 @@ public:
     geode::Result<> merge(Nongs&&);
     // Remove all custom nongs and set the default song as active
     [[nodiscard]] geode::Result<> deleteAllSongs();
-    [[nodiscard]] geode::Result<> deleteSong(const std::string& uniqueID, bool audio = true);
+    [[nodiscard]] geode::Result<> deleteSong(std::string uniqueID, bool audio = true);
     [[nodiscard]] geode::Result<> deleteSongAudio(const std::string& uniqueID) const;
     [[nodiscard]] std::optional<Song*> findSong(const std::string& uniqueID) const;
 
@@ -194,9 +194,9 @@ public:
     geode::Result<LocalSong*> add(LocalSong&& song) const;
     geode::Result<YTSong*> add(YTSong&& song) const;
     geode::Result<HostedSong*> add(HostedSong&& song) const;
-    geode::Result<> replaceSong(const std::string& id, LocalSong&& song);
-    geode::Result<> replaceSong(const std::string& id, YTSong&& song);
-    geode::Result<> replaceSong(const std::string& id, HostedSong&& song);
+    geode::Result<> replaceSong(std::string id, LocalSong&& song);
+    geode::Result<> replaceSong(std::string id, YTSong&& song);
+    geode::Result<> replaceSong(std::string id, HostedSong&& song);
 };
 
 class Manifest {

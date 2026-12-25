@@ -394,7 +394,7 @@ public:
         return Ok();
     }
 
-    Result<> deleteSong(const std::string& uniqueID, bool audio, Nongs* self) {
+    Result<> deleteSong(std::string uniqueID, bool audio, Nongs* self) {
         if (m_default->metadata()->uniqueID == uniqueID) { return Err("Cannot delete default song"); }
 
         if (m_active->metadata()->uniqueID == uniqueID) {
@@ -509,7 +509,7 @@ public:
         return std::nullopt;
     }
 
-    Result<> replaceSong(const std::string& id, LocalSong&& song, Nongs* self) {
+    Result<> replaceSong(std::string id, LocalSong&& song, Nongs* self) {
         const bool isActive = m_active->metadata()->uniqueID == id;
         const std::optional<Song*> opt = this->findSong(id);
         if (!opt) { return Err("NONG ID {} not found", id); }
@@ -531,7 +531,7 @@ public:
         return Ok();
     }
 
-    Result<> replaceSong(const std::string& id, YTSong&& song, Nongs* self) {
+    Result<> replaceSong(std::string id, YTSong&& song, Nongs* self) {
         const bool isActive = m_active->metadata()->uniqueID == id;
         const std::optional<Song*> opt = this->findSong(id);
         if (!opt) { return Err("NONG ID {} not found", id); }
@@ -555,7 +555,7 @@ public:
         return Ok();
     }
 
-    Result<> replaceSong(const std::string& id, HostedSong&& song, Nongs* self) {
+    Result<> replaceSong(std::string id, HostedSong&& song, Nongs* self) {
         const bool isActive = m_active->metadata()->uniqueID == id;
         const std::optional<Song*> opt = this->findSong(id);
         if (!opt) { return Err("NONG ID {} not found", id); }
@@ -636,14 +636,14 @@ Nongs::Nongs(int songID) : m_impl(std::make_unique<Impl>(songID)) {}
 
 std::optional<Song*> Nongs::findSong(const std::string& uniqueID) const { return m_impl->findSong(uniqueID); }
 Result<> Nongs::commit() { return m_impl->commit(this); }
-Result<> Nongs::replaceSong(const std::string& id, LocalSong&& song) {
-    return m_impl->replaceSong(id, std::move(song), this);
+Result<> Nongs::replaceSong(std::string id, LocalSong&& song) {
+    return m_impl->replaceSong(std::move(id), std::move(song), this);
 }
-Result<> Nongs::replaceSong(const std::string& id, YTSong&& song) {
-    return m_impl->replaceSong(id, std::move(song), this);
+Result<> Nongs::replaceSong(std::string id, YTSong&& song) {
+    return m_impl->replaceSong(std::move(id), std::move(song), this);
 }
-Result<> Nongs::replaceSong(const std::string& id, HostedSong&& song) {
-    return m_impl->replaceSong(id, std::move(song), this);
+Result<> Nongs::replaceSong(std::string id, HostedSong&& song) {
+    return m_impl->replaceSong(std::move(id), std::move(song), this);
 }
 bool Nongs::isDefaultActive() const { return m_impl->isDefaultActive(); }
 int Nongs::songID() const { return m_impl->songID(); }
@@ -652,8 +652,8 @@ Song* Nongs::active() const { return m_impl->active(); }
 Result<> Nongs::setActive(const std::string& uniqueID) { return m_impl->setActive(uniqueID, this); }
 Result<> Nongs::merge(Nongs&& other) { return m_impl->merge(std::move(other)); }
 Result<> Nongs::deleteAllSongs() { return m_impl->deleteAllSongs(this); }
-Result<> Nongs::deleteSong(const std::string& uniqueID, bool audio) {
-    return m_impl->deleteSong(uniqueID, audio, this);
+Result<> Nongs::deleteSong(std::string uniqueID, bool audio) {
+    return m_impl->deleteSong(std::move(uniqueID), audio, this);
 }
 Result<> Nongs::deleteSongAudio(const std::string& uniqueID) const { return m_impl->deleteSongAudio(uniqueID); }
 std::vector<std::unique_ptr<LocalSong>>& Nongs::locals() const { return m_impl->locals(); }
