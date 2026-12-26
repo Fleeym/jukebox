@@ -60,7 +60,7 @@ std::vector<std::string> NongManager::getVerifiedNongsForLevel(int levelID, std:
 
         // For each indexSong, check if it contains the given levelID in its
         // verifiedLevelIDs field.
-        for (auto* const indexSong : nongs.value()->indexSongs()) {
+        for (auto* const indexSong : IndexManager::get().getIndexSongsForSongID(songID)) {
             if (auto& ids = indexSong->verifiedLevelIDs; std::ranges::find(ids, levelID) != ids.end()) {
                 verifiedNongs.push_back(indexSong->uniqueID);
             }
@@ -100,7 +100,6 @@ Result<Nongs*> NongManager::initSongID(SongInfoObject* obj, int id, bool robtop)
 
         Nongs* n = nongs.get();
         m_manifest.m_nongs.insert({adjusted, std::move(nongs)});
-        IndexManager::get().registerIndexNongs(n);
 
         return Ok(n);
     }
@@ -118,7 +117,6 @@ Result<Nongs*> NongManager::initSongID(SongInfoObject* obj, int id, bool robtop)
         Nongs* n = nongs.get();
         m_manifest.m_nongs.insert({adjusted, std::move(nongs)});
 
-        IndexManager::get().registerIndexNongs(n);
         return Ok(n);
     }
 
@@ -133,7 +131,6 @@ Result<Nongs*> NongManager::initSongID(SongInfoObject* obj, int id, bool robtop)
     Nongs* n = nongs.get();
     m_manifest.m_nongs.insert({adjusted, std::move(nongs)});
 
-    IndexManager::get().registerIndexNongs(n);
     return Ok(n);
 }
 
@@ -254,9 +251,6 @@ Result<> NongManager::migrateV2() {
             LocalSong defaultSong = compatManifest.defaultSong;
             auto nongs = Nongs(id, std::move(defaultSong));
             m_manifest.m_nongs.insert({id, std::make_unique<Nongs>(std::move(nongs))});
-
-            Nongs* n = m_manifest.m_nongs[id].get();
-            IndexManager::get().registerIndexNongs(n);
         }
 
         Nongs* nongs = m_manifest.m_nongs[id].get();

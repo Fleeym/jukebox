@@ -69,11 +69,11 @@ public:
     std::optional<std::string> getIndexName(const std::string& indexID);
     void cacheIndexName(const std::string& indexId, const std::string& indexName);
 
+    std::vector<index::IndexSongMetadata*> getIndexSongsForSongID(int gdSongID) const;
+
     asp::fs::Path baseIndexesPath();
 
     geode::Result<> downloadSong(int gdSongID, std::string_view uniqueID);
-
-    void registerIndexNongs(Nongs* destination);
 
     void clearCaches();
 

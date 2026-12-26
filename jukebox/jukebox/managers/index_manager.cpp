@@ -177,16 +177,6 @@ Result<> IndexManager::loadIndex(matjson::Value&& jsonObj) {
             } else {
                 m_nongsForId[id].push_back(song.get());
             }
-            std::optional<Nongs*> opt = NongManager::get().getNongs(id);
-            if (!opt.has_value()) { continue; }
-
-            Nongs* nongs = opt.value();
-
-            if (GEODE_UNWRAP_IF_ERR(err, nongs->registerIndexSong(song.get()))) {
-                event::SongError().send(
-                    event::SongErrorData {false, fmt::format("Failed to register index song: {}", err)}
-                );
-            }
         }
 
         index->m_songs.m_hosted.push_back(std::move(song));
@@ -358,6 +348,14 @@ void IndexManager::cacheIndexName(const std::string& indexId, const std::string&
     Mod::get()->setSavedValue("cached-index-names", jsonObj);
 }
 
+std::vector<index::IndexSongMetadata*> IndexManager::getIndexSongsForSongID(int gdSongID) const {
+    if (m_fetchingIndexes) { return {}; }
+    if (auto it = m_nongsForId.find(gdSongID); it != m_nongsForId.end()) {
+        return it->second;
+    }
+    return {};
+}
+
 Result<> IndexManager::downloadSong(int gdSongID, const std::string_view uniqueID) {
     Nongs* nongs = nullptr;
 
@@ -405,11 +403,12 @@ Result<> IndexManager::downloadSong(int gdSongID, const std::string_view uniqueI
 
     // If not uniqueID not found in local songs, search in indexes
     if (!found) {
-        if (!m_nongsForId.contains(gdSongID)) {
+        auto indexSongs = getIndexSongsForSongID(gdSongID);
+        if (indexSongs.empty()) {
             return Err("Can't download nong for id {}. No local or index songs found.", gdSongID);
         }
 
-        for (IndexSongMetadata* s : m_nongsForId[gdSongID]) {
+        for (IndexSongMetadata* s : indexSongs) {
             if (s->uniqueID != uniqueID) { continue; }
 
             if (s->ytId.has_value()) { return Err("YouTube song downloads will be enabled in a future release!"); }
@@ -550,13 +549,6 @@ void IndexManager::onDownloadFinish(
     }
 
     event::SongDownloadFinished().send(event::SongDownloadFinishedData {std::optional(metadata), insertedSong});
-}
-
-void IndexManager::registerIndexNongs(Nongs* destination) {
-    if (!m_nongsForId.contains(destination->songID())) { return; }
-
-    destination->indexSongs().clear();
-    for (IndexSongMetadata* s : m_nongsForId[destination->songID()]) { destination->indexSongs().push_back(s); }
 }
 
 asp::fs::Path IndexManager::pathToCachedIndex(const std::string_view url) {
